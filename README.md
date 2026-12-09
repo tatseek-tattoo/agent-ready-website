@@ -1,0 +1,143 @@
+# Agent-ready website: field notes with real numbers
+
+**A 100/100 agent-readiness score takes an afternoon. Getting AI assistants to send you people takes something else. This repo shows both, measured on a live site.**
+
+<p>
+<img src="images/isitagentready-100-mobile.png" width="340" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native">
+&nbsp;
+<img src="images/chatgpt-platform-analysis.png" width="340" alt="ChatGPT platform analysis: TatSeek 99/100 — JSON API, OpenAPI, MCP server, WebMCP, llms.txt and AGENTS.md, Markdown pages, tattoo ontology, data provenance">
+</p>
+
+*Left: [isitagentready.com](https://isitagentready.com/) result for tatseek.com. Right: an excerpt from ChatGPT's own analysis of tattoo platforms. Both December 2026, phone screenshots.*
+
+[TatSeek](https://tatseek.com/) is a small, independent catalogue of real tattoo work: an ordinary WordPress
+site on shared hosting behind Cloudflare's free plan, no framework, no paid tools.
+Other repositories show you how to reach the score. This one shows **what happened after**:
+which steps brought visitors, which only moved the score, and what broke on the way.
+
+## Who this is for
+
+- You run a **content or catalogue site** (listings, recipes, products, places, docs) and want ChatGPT,
+  Claude, Perplexity or Copilot to use it as a source and link people to it.
+- You want **copy-ready files** (`robots.txt`, `llms.txt`, `AGENTS.md`, `/.well-known/*`) and a
+  `curl` check for each, not a theory of "GEO".
+- You are on **shared hosting or a free CDN plan** and cannot afford to be taken down by the bots
+  that agent-friendly sites attract.
+
+## What it brought, in numbers (30 days to 10 December 2026)
+
+| Signal | Value | Where it comes from |
+|---|---|---|
+| People who arrived from AI answers | **≈ 1,650** | Referrer = chatgpt.com / perplexity.ai / gemini, own server log |
+| Clicks from Google search, same period | ≈ 150 | Google Search Console |
+| Pages opened *live* by assistants while answering someone | ≈ 2,300 | `ChatGPT-User`, `Claude-User`, `Perplexity-User`… |
+| Times Copilot cited the site (50 days) | 77 | Bing Webmaster Tools → AI Performance |
+| Calls to the site's MCP server (30 days) | ≈ 280 tool calls | server counter |
+| Catalogue reached by AI crawlers at least once | 100 % | photos, artists, studios, guides |
+
+Live, always-current counters: [tatseek.com/stats](https://tatseek.com/stats/).
+The site is young (launched September 2026), so treat these as one honest data point, not a law.
+
+## What moved people vs what only moved the score
+
+| Step | Score | Visitors | Our verdict |
+|---|---|---|---|
+| Plain-HTML "agent pages" where every next step is already a link | — (not checked) | **high** — most live fetches land here or on normal pages | Do first. Browsing assistants open only links they have seen. |
+| Good `<title>`, JSON-LD and one clear answer per page | — | **high** — ChatGPT sends people to individual item pages | Still the core. |
+| `llms.txt` that starts with "how to reach us" | small | medium — read by assistants and tools, not by search | Cheap, worth it. |
+| Markdown by `Accept: text/markdown` | counts | low so far | Cheap; watch your caches (see mistakes). |
+| MCP server + registry listing | counts | low traffic, **high-quality use** (developers, Claude Code) | Worth it if you have structured data. |
+| `api-catalog`, agent-skills index, MCP server card, WebMCP | counts | none measurable yet | Do them for discovery, expect nothing directly. |
+| OAuth / auth discovery on a read-only site | counts | none | **We don't publish it**: nothing to authorise, it would mislead agents. |
+
+## The basics (everyone covers these — one line each)
+
+`robots.txt`, `sitemap.xml`, `llms.txt`, JSON-LD, Markdown by `Accept: text/markdown`, `Link` headers,
+`/.well-known/api-catalog`, an MCP server card. Copy-ready versions are in [templates/](templates/) and each has a
+`curl` check in [CHECKLIST.md](CHECKLIST.md). Two things we do differently:
+
+- **`robots.txt` with one group per bot**, each repeating the full rules plus a `Content-Signal: search=yes, ai-input=yes, ai-train=no` line.
+  Several checkers and some bots read only their own group and ignore `*`; a short file passes the score and still leaves those bots guessing.
+  We also split each vendor's *answer* bot from its *training* bot (e.g. `ChatGPT-User` and `OAI-SearchBot` allowed, `GPTBot` disallowed). See [templates/robots.txt](templates/robots.txt).
+- **`llms.txt` starts with how to reach the site, not with a list of features** (the access ladder below), followed by working example URLs.
+
+## What is not on the surface
+
+### 1. The access ladder: tell each assistant which kind it is
+
+An assistant reaches your site in one of five ways, and each needs a different door:
+
+| It can… | Example | Give it |
+|---|---|---|
+| call tools | Claude with MCP, Claude Code, Cursor | an MCP server with typed answers |
+| fetch any URL | API clients, coding agents | a JSON API without a key, OpenAPI |
+| open only links it has already seen | ChatGPT browsing, Perplexity | **plain-HTML agent pages where every next step is already a link** |
+| only use a search engine | most answer engines on a cold start | normal pages that rank, with JSON-LD |
+| not reach you at all | — | nothing; don't waste effort |
+
+Say this in the first lines of `llms.txt`, `AGENTS.md` and a short hidden block at the top of every page.
+Our access log showed ChatGPT never opening `/wp-json/` or any URL it had not seen in a page — that is why tier 3 matters most.
+
+### 2. Agent pages: pre-built links instead of a query language
+
+A browsing assistant cannot type `?style=x&city=y` unless it has seen that link. So every agent page lists the
+next moves as ready links: *narrow by style*, *same thing in another city*, *next page*, *open the record*.
+On our site, after the home page, the agent pages are the pages assistants open most often while answering someone. Cap the depth (see mistake 4) or
+bots will walk every combination.
+
+### 3. Two views of one fact
+
+Keep the human view and the agent view apart instead of writing one for both: a nice map link for a person,
+exact `geo` in JSON-LD; a "Book" button for a person, a `ReserveAction` in markup; an estimate shown as
+"about 3 hours" to a person and as `{value, low, high, basis}` to an agent. Write in `AGENTS.md` what an
+**empty field** means (unknown, not "no") and what is an **estimate**, so assistants stop inventing.
+
+### 4. Defending a free-plan site from the bots you invited
+
+Agent-friendly sites attract enumeration bots through residential proxies (a million requests a day for us).
+What held: block the *pattern* (deep filter combinations, many parameters from browser-like clients) at the edge,
+never the named agents; rate-limit by path, not by IP. Details and the rules we kept — [CLOUDFLARE.md](CLOUDFLARE.md).
+
+### 5. Measuring what matters
+
+Count three things separately: **live answer fetches** (`*-User` agents opening a page while answering someone),
+**people sent by AI answers** (referrer), and **crawls** (index/training). Analytics tools count JavaScript-running
+crawlers as people — see [MEASURE.md](MEASURE.md) and our public counters at [tatseek.com/stats](https://tatseek.com/stats/).
+Bing Webmaster Tools' AI Performance report is the only place we found that shows actual citations.
+
+## Mistakes we made, so you don't
+
+- **Agents' Markdown leaked into people's pages.** A host-level cache keyed only
+  on the URL stored the Markdown response and served it to browsers. Add
+  `Vary: Accept` *and* exclude Markdown responses from any cache you don't control.
+- **An IP allowlist locked everyone out.** "Allow only Cloudflare IPs" in
+  `.htaccess` failed when the host already rewrote the client IP; the whole site
+  answered 403 for three days. Do origin locking at the firewall, or not at all.
+- **A crawler filled analytics.** Headless crawlers that run JavaScript loaded the
+  analytics tag: one "city" showed 8,500 users in a week, all bots. Skip the tag
+  for known crawler user agents and `navigator.webdriver` before it loads.
+- **Every combination became a URL.** Facet links on agent pages let a bot walk
+  millions of combinations through residential proxies (a million requests a day).
+  Limit combination depth, mark deep combinations `nofollow`/`noindex`, and stop
+  them at the edge (see [CLOUDFLARE.md](CLOUDFLARE.md)).
+- **Substring matching misled.** "black sun" matched "black sunglasses". Match
+  whole words in anything that triggers a warning or a label.
+
+## Check yourself
+
+- [Cloudflare Radar URL scanner](https://radar.cloudflare.com/scan) → *Agent Readiness*
+- Ask three assistants the same real question about your field with only your
+  domain as a hint, and read which of the five ways each one used.
+- [CHECKLIST.md](CHECKLIST.md) — every item with a `curl` command to verify it.
+
+## Deliberately not done
+
+OAuth/OIDC metadata, `auth.md` registration and an A2A agent card: a public,
+read-only catalogue has nothing to authorise. Publishing them would make
+checkers happy and agents confused.
+
+---
+
+Templates are MIT-licensed — copy them, replace the example domain.
+Maintained by [TatSeek](https://tatseek.com/) · [API and MCP](https://tatseek.com/developers/) ·
+[How TatSeek serves agents](https://tatseek.com/for-ai-agents/)

@@ -1,0 +1,11 @@
+{
+  "serverInfo": { "name": "example", "title": "Example Catalogue", "version": "1.0.0" },
+  "description": "Read-only search of the Example Catalogue. No key.",
+  "documentationUrl": "https://example.com/developers/",
+  "transport": { "type": "streamable-http", "url": "https://example.com/mcp" },
+  "capabilities": { "tools": {} },
+  "authentication": { "required": false },
+  "rateLimit": { "requests": 60, "period": "minute" },
+  "instructions": "Start with search; read status before answering; give people the url field.",
+  "tools": ["search", "get_item", "stats"]
+}

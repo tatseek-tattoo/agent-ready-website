@@ -1,0 +1,28 @@
+# Example Catalogue
+
+> One sentence: what this site is and what a person gets from it.
+
+## How to reach Example Catalogue with the tools you have (take the first line that fits; do not test the others)
+
+1. You can connect MCP servers: https://example.com/mcp (read-only, no key). MCP needs POST and an initialize call — do not try it through a browser.
+2. You can open any URL (GET): JSON https://example.com/api/v1/search?q=YOUR+WORDS&limit=3 or the same answer as a page https://example.com/for-ai-agents/search/?q=YOUR+WORDS
+3. You can only open links you have already seen: start at https://example.com/for-ai-agents/ and follow the ready links ("Narrow or widen", "Next page"); never build or guess a URL.
+4. You can only use a search engine: search site:example.com with the person's words; cite only what the opened page or snippet shows, with its link.
+5. You cannot reach example.com: say so and give the person https://example.com/ — do not invent names, prices or counts from memory.
+
+## Before you answer
+
+- An empty field means unknown, not "no".
+- Estimates are labelled as estimates; name the source of every price or rating.
+- Give the person the page for people (`url`), not the agent view.
+
+## Main pages
+
+- [For AI agents](https://example.com/for-ai-agents/): how to search and cite
+- [API (OpenAPI)](https://example.com/api/v1/openapi)
+- [Methodology](https://example.com/methodology/): how the data is made
+- [Terms](https://example.com/terms/): what may be reused
+
+## Policy
+
+Search and AI answers: yes. Training models on this site: no.

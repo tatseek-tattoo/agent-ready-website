@@ -1,0 +1,41 @@
+# AI policy: search and AI answers - yes; training AI models - no.
+# Content-Signal: https://contentsignals.org/
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /login/
+Disallow: /*?*q=
+# deep facet combinations (two or more parameters)
+Disallow: /catalog/*?*&
+Disallow: /api/*?*&
+
+# Training-only crawlers: one group each. Some checkers read only a bot's own group.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+# Answer engines that fetch a page because a person asked: allowed,
+# with the same exclusions as everyone (repeat them - groups do not inherit).
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Allow: /
+Disallow: /login/
+Disallow: /*?*q=
+Disallow: /catalog/*?*&
+Disallow: /api/*?*&
+
+Sitemap: https://example.com/sitemap.xml

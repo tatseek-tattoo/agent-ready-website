@@ -1,0 +1,10 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://example.com/api/v1/",
+      "service-desc": [{ "href": "https://example.com/api/v1/openapi", "type": "application/json" }],
+      "service-doc": [{ "href": "https://example.com/for-ai-agents/", "type": "text/html" }],
+      "status": [{ "href": "https://example.com/api/v1/stats", "type": "application/json" }]
+    }
+  ]
+}

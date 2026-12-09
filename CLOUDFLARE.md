@@ -1,0 +1,35 @@
+# Keeping an agent-friendly site up (Cloudflare free plan)
+
+Agent-friendly sites publish many ready links. Enumeration bots love them: ours
+walked facet combinations through residential proxies in many countries at up
+to a million requests a day, with real browser user agents. The host ran out of
+PHP processes and database connections. What fixed it, cheapest first:
+
+1. **Make deep combinations unattractive.** Agent pages link at most two filters
+   deep; deeper combinations get `rel="nofollow"` and `noindex`. Queries longer
+   than a person would type get a static `400` from the web server before PHP.
+2. **Cache agent answers at the edge for a few minutes.** A cache rule for
+   `/api/*` and the agent pages that respects the origin's `max-age` (we use
+   300 s) turns repeated requests into edge hits. Discovery files
+   (`llms.txt`, `/.well-known/*`, sitemaps) can stay at the edge for hours.
+3. **Block the pattern, not the agents.** One custom rule: *API or agent path*
+   AND *three or more query parameters* AND *a browser user agent* AND *not a
+   verified bot* AND *not a `Sec-Fetch-Mode` of `cors`, `same-origin` or `no-cors`*
+   AND *not `Accept: text/markdown`* → Block. Real agents send their own user
+   agents or Markdown requests; the bots pretended to be Chrome.
+4. **Challenge, don't block, people-facing search.** A managed challenge on
+   search and filter URLs with browser user agents stops scripts and lets people
+   through. Never challenge API, MCP or agent pages: an agent cannot solve it,
+   and say so in your `llms.txt`.
+5. **Rate-limit per client, exempt verified bots.** 50 requests per 10 seconds on
+   API and MCP; `cf.client.bot` is excluded so search engines are not throttled.
+6. **Block training-only crawlers by name** where `robots.txt` is ignored, and
+   keep answer-engine fetchers (the ones that fetch a page because a person
+   asked) allowed.
+
+Five custom rules is the free-plan limit. Write each rule so it can be read
+aloud as one sentence; you will be debugging it at night.
+
+Test with a real browser *and* an automated one: an embedded automated browser
+never passes a challenge, which can look like an infinite "verifying you are
+human" loop although people are fine.
