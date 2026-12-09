@@ -2,13 +2,24 @@
 
 **A 100/100 agent-readiness score takes an afternoon. Getting AI assistants to send you people takes something else. This repo shows both, measured on a live site.**
 
-<p>
-<img src="images/cloudflare-isitagentready-tatseek-100.png" width="340" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native">
-&nbsp;
-<img src="images/chatgpt-answer-tatseek-99.png" width="340" alt="ChatGPT platform analysis: TatSeek 99/100 — JSON API, OpenAPI, MCP server, WebMCP, llms.txt and AGENTS.md, Markdown pages, tattoo ontology, data provenance">
-</p>
+<table>
+<tr>
+<td width="50%" valign="top"><b>1. Cloudflare test</b><br>
+Cloudflare's own checker, <a href="https://isitagentready.com/">isitagentready.com</a>, run on tatseek.com:
+100/100, Level 5 "Agent-Native". Anyone can run it on any site.</td>
+<td width="50%" valign="top"><b>2. Blind comparison in ChatGPT</b><br>
+ChatGPT was asked to compare tattoo platforms for AI-agent use, blind: a fresh chat with no
+memory and no context about the project. Its own ranking put TatSeek at 99/100.
+Check it yourself: ask ChatGPT, in a new chat with memory off, to compare tattoo
+platforms on how well AI assistants can use them.</td>
+</tr>
+<tr>
+<td><img src="images/cloudflare-isitagentready-tatseek-100.png" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native"></td>
+<td><img src="images/chatgpt-answer-tatseek-99.png" alt="ChatGPT platform analysis: TatSeek 99/100 — JSON API, OpenAPI, MCP server, WebMCP, llms.txt and AGENTS.md, Markdown pages, tattoo ontology, data provenance"></td>
+</tr>
+</table>
 
-*Left: [isitagentready.com](https://isitagentready.com/) result for tatseek.com. Right: an excerpt from ChatGPT's own analysis of tattoo platforms. Both December 2026, full phone screenshots.*
+*Both December 2026, full phone screenshots.*
 
 [TatSeek](https://tatseek.com/) is a small, independent catalogue of real tattoo work: an ordinary WordPress
 site on shared hosting behind Cloudflare's free plan, no framework, no paid tools.
