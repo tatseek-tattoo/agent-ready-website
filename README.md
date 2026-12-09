@@ -3,12 +3,12 @@
 **A 100/100 agent-readiness score takes an afternoon. Getting AI assistants to send you people takes something else. This repo shows both, measured on a live site.**
 
 <p>
-<img src="images/isitagentready-100-mobile.png" width="340" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native">
+<img src="images/cloudflare-isitagentready-tatseek-100.png" width="340" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native">
 &nbsp;
-<img src="images/chatgpt-platform-analysis.png" width="340" alt="ChatGPT platform analysis: TatSeek 99/100 — JSON API, OpenAPI, MCP server, WebMCP, llms.txt and AGENTS.md, Markdown pages, tattoo ontology, data provenance">
+<img src="images/chatgpt-answer-tatseek-99.png" width="340" alt="ChatGPT platform analysis: TatSeek 99/100 — JSON API, OpenAPI, MCP server, WebMCP, llms.txt and AGENTS.md, Markdown pages, tattoo ontology, data provenance">
 </p>
 
-*Left: [isitagentready.com](https://isitagentready.com/) result for tatseek.com. Right: an excerpt from ChatGPT's own analysis of tattoo platforms. Both December 2026, phone screenshots.*
+*Left: [isitagentready.com](https://isitagentready.com/) result for tatseek.com. Right: an excerpt from ChatGPT's own analysis of tattoo platforms. Both December 2026, full phone screenshots.*
 
 [TatSeek](https://tatseek.com/) is a small, independent catalogue of real tattoo work: an ordinary WordPress
 site on shared hosting behind Cloudflare's free plan, no framework, no paid tools.
