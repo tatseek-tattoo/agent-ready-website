@@ -47,7 +47,17 @@ which steps brought visitors, which only moved the score, and what broke on the 
 | Catalogue reached by AI crawlers at least once | 100 % | photos, artists, studios, guides |
 
 Live, always-current counters: [tatseek.com/stats](https://tatseek.com/stats/).
-The site is young (launched September 2026), so treat these as one honest data point, not a law.
+The site is young, so treat these as one honest data point, not a law. How young:
+
+| Date (2026) | What happened |
+|---|---|
+| 31 August | Domain `tatseek.com` registered (public RDAP record) |
+| 28 September | Our agent counter starts logging |
+| 29 September | First live fetch by `ChatGPT-User`, an assistant opening a page while answering someone |
+| 2 October | First person arriving from a ChatGPT answer, **one month after the domain existed** |
+
+No backlinks, no ads, no domain history. Google search sends about 150 clicks a month so far,
+while assistants were already sending people within a month. They read structure, not age.
 
 ## What moved people vs what only moved the score
 
@@ -105,7 +115,7 @@ exact `geo` in JSON-LD; a "Book" button for a person, a `ReserveAction` in marku
 
 ### 4. Defending a free-plan site from the bots you invited
 
-Agent-friendly sites attract enumeration bots through residential proxies (a million requests a day for us).
+Agent-friendly sites attract enumeration bots through residential proxies (for us: about 66,000 filter combinations in one day, and 1,223 IPs in ten minutes during one wave).
 What held: block the *pattern* (deep filter combinations, many parameters from browser-like clients) at the edge,
 never the named agents; rate-limit by path, not by IP. Details and the rules we kept — [CLOUDFLARE.md](CLOUDFLARE.md).
 
@@ -115,6 +125,55 @@ Count three things separately: **live answer fetches** (`*-User` agents opening 
 **people sent by AI answers** (referrer), and **crawls** (index/training). Analytics tools count JavaScript-running
 crawlers as people — see [MEASURE.md](MEASURE.md) and our public counters at [tatseek.com/stats](https://tatseek.com/stats/).
 Bing Webmaster Tools' AI Performance report is the only place we found that shows actual citations.
+
+### 6. Two agent pages: a short front door and a long reference
+
+[/for-ai-agents/](https://tatseek.com/for-ai-agents/) is the front door: the access ladder, what each field means,
+ready links into every section, live counts. It grew to about 4,000 words, and assistants started skimming it.
+We moved the long parts word for word to [/for-ai-agents/reference/](https://tatseek.com/for-ai-agents/reference/)
+(limits, every interface, reading rules, meaning fields, composition fields), each under its own anchor, and left
+a 1–4 line summary with a link on the front page (−38 % words, nothing deleted). One page answers "what can I do here",
+the other "exactly how". Section pages (`/for-ai-agents/tattoos/`, `/artists/`, `/studios/`, `/guides/`,
+`/vocabulary/`…) are where the pre-built links live.
+
+### 7. DNS: DNSSEC so the agent records count
+
+Checkers like isitagentready.com look for **DNS-AID** records, which tell an agent from DNS alone where your
+catalogue and MCP server are:
+
+```
+_index._agents.example.com    HTTPS  …
+_mcp._agents.example.com      SVCB   …
+_catalog._agents.example.com  TXT    "url=https://example.com/.well-known/ai-catalog.json"
+```
+
+Adding them in Cloudflare takes minutes. They only pass if the zone is **DNSSEC-signed and validated**,
+and that took a day. Cloudflare signs the zone, but the **DS record** has to be published at the registry by
+whoever manages the domain. Ours sat at the hosting company (Bluehost, resold from Network Solutions): its panel
+had no DNSSEC section and no DS record type, and the help pages listed manual DS changes as a paid service. In
+the end their support chat published Cloudflare's DS **for free**. We copied it with Cloudflare's *Copy* button,
+pasted it whole, and verified it before closing the chat. After that the checker reported `dnssecValidated: true`.
+
+How to check yourself, and the one rule for later:
+
+```sh
+dig @192.5.6.30 example.com DS +norecurse +dnssec   # .com registry: is the DS there?
+dig @9.9.9.9 example.com A +dnssec +adflag          # a validating resolver: look for the "ad" flag
+```
+
+If you ever leave Cloudflare, **remove the DS first**, then move DNS. Otherwise the domain stops resolving
+for every validating resolver.
+
+### 8. Your host has its own bot rules, and they hit agents first
+
+Two surprises sat **in front of** WordPress and could not be fixed from our code:
+
+- The host's ModSecurity answered **406** to `python-requests`, `Go-http-client`, `Python-urllib` and a bare
+  `Mozilla/5.0`. Those are exactly the clients many agents and API scripts use. Check yours with the `curl` line in
+  [CHECKLIST.md](CHECKLIST.md).
+- During one bot wave the host switched on a **cookie challenge (HTTP 409)** for every client without
+  JavaScript, including GPTBot, ClaudeBot and PerplexityBot. The fix was to put Cloudflare in front and defend
+  there, where we control the rules (section 4).
 
 ## Mistakes we made, so you don't
 
