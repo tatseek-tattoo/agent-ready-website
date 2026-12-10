@@ -10,8 +10,7 @@ Cloudflare's own checker, <a href="https://isitagentready.com/">isitagentready.c
 <td width="50%" valign="top"><b>2. Blind comparison in ChatGPT</b><br>
 ChatGPT was asked to compare tattoo platforms for AI-agent use, blind: a fresh chat with no
 memory and no context about the project. Its own ranking put TatSeek at 99/100.
-Check it yourself: ask ChatGPT, in a new chat with memory off, to compare tattoo
-platforms on how well AI assistants can use them.</td>
+</td>
 </tr>
 <tr>
 <td><img src="images/cloudflare-isitagentready-tatseek-100.png" alt="Cloudflare isitagentready.com — tatseek.com: 100/100, Level 5 Agent-Native"></td>
