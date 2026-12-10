@@ -6,10 +6,10 @@
 <tr>
 <td width="50%" valign="top"><b>1. Cloudflare test</b><br>
 Cloudflare's own checker, <a href="https://isitagentready.com/">isitagentready.com</a>, run on tatseek.com:
-100/100, Level 5 "Agent-Native". Anyone can run it on any site.</td>
+100/100, Level 5 "Agent-Native".</td>
 <td width="50%" valign="top"><b>2. Blind comparison in ChatGPT</b><br>
-ChatGPT was asked to compare tattoo platforms for AI-agent use, blind: a fresh chat with no
-memory and no context about the project. Its own ranking put TatSeek at 99/100.
+GPT was asked to compare tattoo platforms for AI-agent use, blind: a fresh chat with no
+memory and no context about the project: 99/100.
 </td>
 </tr>
 <tr>
