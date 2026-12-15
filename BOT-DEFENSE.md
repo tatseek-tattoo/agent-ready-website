@@ -1,0 +1,169 @@
+# Defending an agent-friendly site from the bots it attracts
+
+**A small catalogue site invited AI assistants in. A million requests a day followed, most of them not from assistants.
+This is how we told them apart and kept the site up on a free Cloudflare plan and shared hosting, with numbers.**
+
+*TatSeek, December 2026. Everything below runs on an ordinary WordPress site on shared hosting (24 cores shared with
+other accounts, a fixed limit of PHP processes) behind Cloudflare's free plan.*
+
+---
+
+## The trap
+
+To be useful to AI assistants, a catalogue publishes **many ready links**: pages per style, city, placement,
+pre-built filter URLs on agent pages, Markdown versions, a JSON API, an MCP server. Browsing assistants open only
+links they have already seen, so every next step has to be a link.
+
+Every one of those links is also a door for an enumeration bot. Filters multiply: 30 styles × 100 subjects ×
+40 placements × 50 cities is already six million URLs, and none of them is in any cache. Each one costs a PHP
+process and several database queries. A site that answers agents well is, by construction, a perfect map for a
+combinatorial crawler.
+
+What it looked like for us:
+
+| | |
+|---|---|
+| Requests at the CDN, one week | **5.73 million**, of which 4.94 million stopped at the edge |
+| Peak, one day | about **1 million** requests |
+| One crawl wave | 1,295 requests in 10 minutes from **1,223 IP addresses** |
+| One day of one bot | about **66,000** distinct filter combinations |
+| Named AI agents and search crawlers, one day | **44,558** requests (the ones we want) |
+| Anonymous "browsers" on the catalogue, one day | about **70,000** requests |
+| Server load during all of this | load average **0.3** on 24 cores |
+
+The load average is the misleading number. The machine was idle; the **account's process limit** was not.
+When a burst of uncached combinations arrived, every PHP slot was taken and the host answered with its own
+500 page for a minute: 256 errors in one minute, for everyone, **Googlebot included**. Search Console then
+listed 142 pages as "Server error (5xx)" and failed our validation. Nothing was "down" on any monitor.
+
+## Rule zero: never defend by blocking agents
+
+Every fix below targets a **pattern of behaviour**, not "AI". The bots we want:
+
+- **Answer-time fetchers** (`ChatGPT-User`, `Claude-User`, `Perplexity-User` …): a person asked, the assistant opens
+  your page now. This is the traffic that turns into citations and visitors.
+- **Search indexers for assistants** (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Applebot`, Meta's
+  `meta-webindexer` …) and classic search engines.
+- **Anything acting for a person that does not announce itself.** Some assistants publish no crawler name at all;
+  you only see the people they send.
+
+So: no challenge on the API, MCP or agent pages (an agent cannot solve one), no daily quotas, no "block everything
+with `bot` in the user agent". Training-only crawlers are a separate decision (we disallow them in `robots.txt`).
+
+## How to tell the impostor from a person
+
+The bot that hurt us looked like an ordinary desktop browser: recent Chrome on Linux and Firefox on Windows,
+real browser headers. It passed Cloudflare's Managed Challenge. It rotated through thousands of residential
+IPs. What gave it away was **what it did**, not what it said:
+
+1. **A Referer no person can send.** About 99 % of its requests to catalogue pages with three or more filters
+   carried the Referer `https://tatseek.com/`, the bare home page. A person cannot produce that: the site sends
+   `Referrer-Policy: strict-origin-when-cross-origin`, so a click inside the site reports the **full URL** of the
+   page it came from, and the home page has **no link** with three or more filters. A person who pastes a URL sends
+   no Referer at all. A forged Referer that is too tidy is a signature.
+2. **It never loads the page's CSS or JavaScript.** 276 asset requests against ~70,000 page requests. A browser
+   that renders pages loads them. (It also means it never runs your analytics tag, which is the good news.)
+3. **Many IPs, few requests each.** 4,035 addresses, 21 requests per address on average. Per-IP rate limits
+   never fire. Count per pattern instead.
+4. **It forges search-engine Referers too.** Some of its requests carried `https://www.google.com/` and showed up
+   in Google Analytics as "organic search" with 3 % engagement: 159 fake organic sessions in one day. If your
+   organic traffic jumps and engagement collapses, check the server log before celebrating.
+5. **It only asks for combinations nobody else asked for.** Every request misses every cache. Human traffic
+   repeats; enumeration does not.
+
+How to find your own signature: take one day of access log, keep requests with 3+ query parameters, and count
+them by user agent family × Referer × whether the same IP ever fetched a `.css` file. The bot's group stands out
+in minutes.
+
+## The layers, cheapest first
+
+### 1. Don't publish the infinite part
+
+- Agent pages link **at most two filters deep**. Deeper combinations are `noindex` and their links `nofollow`.
+- "More like this" pagination (`?pnum=2, 3, …` under every photo, thousands of photos) was a second infinite
+  space: 13,000 crawler requests and 1.3 GB a day. `Disallow: /*?pnum=` for indexing crawlers and `rel="nofollow"`
+  on the "next" link; people still get infinite scroll.
+- Search queries longer than a person would type get a static **400 from the web server**, before PHP starts.
+
+### 2. Tell honest crawlers where not to go
+
+`robots.txt` traps for indexing crawlers: deep combinations, free-text search, login redirects, pagination.
+Honest crawlers (Googlebot, Bingbot, assistants' search indexers) obey within a day or two, and that alone
+removed tens of thousands of requests. Give each training crawler **its own group**: a `User-agent` line
+followed by its own rules. Several `User-agent` lines over one block are legal, but some validators misread them.
+
+### 3. Cache what can be cached, at the edge
+
+- Agent answers (`/api/*`, agent pages): edge cache 5 minutes, respecting the origin's `max-age`.
+- Discovery files (`llms.txt`, `/.well-known/*`, sitemaps): 2 hours.
+- Article pages for people: 2 hours (the free plan's minimum for an override), only without query string, only
+  without a login or comment cookie, and **never for `Accept: text/markdown` or JSON**. Our pages answer
+  Markdown to agents at the same URL; a cache that ignores `Vary: Accept` will happily serve Markdown to a
+  browser. We learned that the hard way once.
+
+Before: 1.1 % of requests hit the edge cache.
+
+### 4. Block the pattern at the edge
+
+Cloudflare's free plan gives five custom rules. Write each so it can be read aloud as one sentence.
+The ones that matter here:
+
+- **API impostor:** API path AND 3+ query parameters AND a browser user agent AND not a verified bot AND a
+  top-level navigation (`Sec-Fetch-Mode: navigate`) AND not `Accept: text/markdown` → **Block**. Real agents send
+  their own user agents; scripts and WebMCP calls from your own pages send `cors` or `same-origin`.
+  Our first version exempted `Sec-Fetch-Site: same-origin`, which let the bot through: it *was* a browser on our
+  own pages. "From my page" does not mean "from my code".
+- **Forged-Referer catalogue walker:** Referer exactly equal to the home page AND a catalogue or agent-page path AND
+  three or more parameters AND not a verified bot → **Block**. Block rather than challenge, because the bot passes
+  the challenge and a person cannot produce this request.
+- **People-facing search and filters:** Managed Challenge for browser user agents on deep filter combinations.
+  This stops scripts and lets people through. Never on API, MCP or agent pages.
+- **Named crawlers that bring nothing:** block by user agent, but leave `robots.txt` reachable so they can read
+  why.
+
+Wildcard matching (`http.request.uri.query wildcard "*&*&*"`) works on the free plan and is enough to count
+parameters; regular expressions need a paid plan.
+
+### 5. Rate-limit by path, exempt verified bots
+
+50 requests per 10 seconds on the API, MCP and the search endpoint, with `cf.client.bot` excluded so search
+engines are never throttled. This catches loops, not rotating proxies; that is what layer 4 is for.
+
+### 6. Keep a fallback at the origin
+
+The same API impostor filter lives in `.htaccess`, so a request that reaches the server directly still gets a 403
+before PHP. A small cron job reads the log every few minutes and records 5xx bursts and Cloudflare 522s with their
+Ray IDs. Without it we would have learned about the 500s from Search Console, a week later.
+
+## What not to do (we tried)
+
+- **An IP allowlist at the origin.** "Allow only Cloudflare IPs" in `.htaccess` failed because the host already
+  rewrote the client IP. The whole site answered 403 for three days.
+- **Daily quotas per user agent.** They punish the agents you want on the day they need you most.
+- **Challenge on agent pages.** An automated browser never passes one; it looks like an endless "verifying you are
+  human" loop, while people are fine. You will not notice until an assistant says it cannot open your site.
+- **Trusting analytics.** JavaScript-running crawlers become "users from one city with zero engagement". Gate the
+  tag for crawler user agents and `navigator.webdriver`, and keep your own server-side counters
+  ([MEASURE.md](MEASURE.md)).
+
+## Measuring whether it worked
+
+Count before and after, from the same sources:
+
+| Signal | Before (14–15 December 2026) |
+|---|---|
+| Host 500/503 answers per day | 297 – 855 |
+| Anonymous "browser" requests to the catalogue per day | ~70,000 |
+| Crawler requests to `?pnum=` per day | 13,085 |
+| Share of requests served from the edge cache | 1.1 % |
+| Median origin response | 433 ms (p95 1.9 s, p99 5.6 s) |
+| People sent by AI answers, 7 days | 416 |
+
+The last row is the one that matters: defence is only right if the number of people sent by AI answers does
+not fall. A week of results after these changes will be added here.
+
+---
+
+Related: [CLOUDFLARE.md](CLOUDFLARE.md) (the short version of the rules) ·
+[MEASURE.md](MEASURE.md) (counting people, agents and "sent by AI") ·
+[README](README.md) (the whole story of making the site agent-ready).

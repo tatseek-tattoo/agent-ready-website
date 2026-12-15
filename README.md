@@ -114,9 +114,11 @@ exact `geo` in JSON-LD; a "Book" button for a person, a `ReserveAction` in marku
 
 ### 4. Defending a free-plan site from the bots you invited
 
-Agent-friendly sites attract enumeration bots through residential proxies (for us: about 66,000 filter combinations in one day, and 1,223 IPs in ten minutes during one wave).
-What held: block the *pattern* (deep filter combinations, many parameters from browser-like clients) at the edge,
-never the named agents; rate-limit by path, not by IP. Details and the rules we kept — [CLOUDFLARE.md](CLOUDFLARE.md).
+Agent-friendly sites are a map for enumeration bots: about a million requests a day for us, mostly "browsers" walking
+filter combinations through thousands of residential IPs, until the host's process limit gave Googlebot 500s.
+What held: never block the named agents; find the bot by what no person can do (a forged home-page Referer on deep
+filters, no CSS ever loaded), block that pattern at the edge, cache what can be cached, rate-limit by path, not by IP.
+The full case with numbers and copy-ready rules — **[BOT-DEFENSE.md](BOT-DEFENSE.md)**; the short rule list — [CLOUDFLARE.md](CLOUDFLARE.md).
 
 ### 5. Measuring what matters
 
@@ -188,7 +190,7 @@ Two surprises sat **in front of** WordPress and could not be fixed from our code
 - **Every combination became a URL.** Facet links on agent pages let a bot walk
   millions of combinations through residential proxies (a million requests a day).
   Limit combination depth, mark deep combinations `nofollow`/`noindex`, and stop
-  them at the edge (see [CLOUDFLARE.md](CLOUDFLARE.md)).
+  them at the edge (see [BOT-DEFENSE.md](BOT-DEFENSE.md)).
 - **Substring matching misled.** "black sun" matched "black sunglasses". Match
   whole words in anything that triggers a warning or a label.
 

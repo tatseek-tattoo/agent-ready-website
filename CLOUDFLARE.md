@@ -1,5 +1,7 @@
 # Keeping an agent-friendly site up (Cloudflare free plan)
 
+*The short list. The full case — how we found the bot, the numbers, what failed — is in [BOT-DEFENSE.md](BOT-DEFENSE.md).*
+
 Agent-friendly sites publish many ready links. Enumeration bots love them: ours
 walked facet combinations through residential proxies in many countries at up
 to a million requests a day, with real browser user agents. The host ran out of
