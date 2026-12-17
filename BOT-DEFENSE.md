@@ -120,6 +120,12 @@ The ones that matter here:
   This stops scripts and lets people through. Never on API, MCP or agent pages.
 - **Named crawlers that bring nothing:** block by user agent, but leave `robots.txt` reachable so they can read
   why.
+- **Expect the bot to step under your threshold.** A week after the API rule went live ("3+ parameters"), the same
+  kind of traffic came back with exactly **two**: `?mood=cute&q=<an artist's name>`, a browser user agent, the
+  Referer of our own agent page, almost all from one country where the site has no audience (19,000 requests a
+  day; 89,000 in a week). Counting parameters is a moving target. We extended the rule rather than lowering the
+  count for everyone: that country AND an API or agent path AND any query AND a browser user agent AND not a
+  verified bot → Block. Named agents and verified crawlers from there are still served.
 
 Wildcard matching (`http.request.uri.query wildcard "*&*&*"`) works on the free plan and is enough to count
 parameters; regular expressions need a paid plan.
@@ -135,6 +141,66 @@ The same API impostor filter lives in `.htaccess`, so a request that reaches the
 before PHP. A small cron job reads the log every few minutes and records 5xx bursts and Cloudflare 522s with their
 Ray IDs. Without it we would have learned about the 500s from Search Console, a week later.
 
+If the site uses a persistent object cache (Redis, Memcached), put a **circuit breaker** in front of it. See the
+next section for why.
+
+## When it isn't the bots: a cache that fails softly
+
+On 17 December the site answered 429 to everyone for seven hours, and the first suspect was, again, a bot. The
+numbers said otherwise: the edge was sending the origin **2,500–5,500 requests an hour, fewer than the day before**,
+when 4,000–6,000 an hour had been fine. The load average stayed at 0.2.
+
+The cause was in the PHP error log. At 07:52 UTC the host restarted its shared Redis, the socket directory was
+recreated, and our account lost permission to the socket. The WordPress object-cache drop-in is configured to fail
+"gracefully": the site stays up, but nothing is cached, so every request recomputes every transient, related-photos
+list and statistic. Requests got slower, held their PHP slots longer, and the account's fixed process limit filled
+up. The bots that were already there finished it off.
+
+Re-reading our logs afterwards, the incident of 9 December had started the same way, at **07:52:17 UTC**. Then the
+socket came back after 40 minutes; this time it did not. We had blamed that one on the bot alone.
+
+What we changed:
+
+- **First question in an outage: did traffic to the origin actually grow?** Compare requests that reach the origin
+  (cache status miss, dynamic, bypass) hour by hour with yesterday. Cloudflare's GraphQL Analytics API gives this on
+  the free plan (`httpRequestsAdaptiveGroups` by `datetimeHour` and `cacheStatus`); query string and Referer are
+  not available there, so take those from the origin's access log. If origin traffic is flat, look inside.
+- **A soft-failing cache is worse than no cache.** With the cache switched off cleanly, transients go to the
+  database and are reused; with a "graceful" broken cache, nothing is reused at all.
+- **A circuit breaker in `wp-config.php`.** On the first cache error, write a flag file; while the flag exists,
+  start WordPress with the object cache off. Once a minute one request probes the socket. When it answers, remove
+  the flag and flush the cache once, because it missed every write while it was off. Nothing is checked while the
+  cache is healthy:
+
+```php
+$flag = __DIR__ . '/wp-content/redis-down.flag';
+$off  = false;
+if ( is_file( $flag ) ) {
+	$off = true;
+	if ( time() - (int) @filemtime( $flag ) >= 60 ) {
+		@touch( $flag );                       // only this request probes
+		$s = @stream_socket_client( 'unix:///path/to/redis.sock', $en, $es, 0.3 );
+		if ( $s ) {
+			fclose( $s );
+			@unlink( $flag );
+			$off = false;
+			$GLOBALS['wp_filter']['plugins_loaded'][1][] = array(
+				'function' => function () { wp_cache_flush(); }, 'accepted_args' => 0 );
+		}
+	}
+} else {
+	// pre-registered before plugin.php loads; the Redis Object Cache drop-in fires this on errors
+	$GLOBALS['wp_filter']['redis_object_cache_error'][10][] = array(
+		'function' => function () use ( $flag ) { @touch( $flag ); }, 'accepted_args' => 0 );
+}
+define( 'WP_REDIS_DISABLED', $off );
+```
+
+- **Shared limits mean shared outages.** A second site on the same hosting account went down with ours. While
+  overloaded, the host also switched on its own JavaScript "are you human" check for that site, which browsers pass
+  silently and crawlers receive as a 409. It disappeared when the load did. Monitor neighbouring sites with a
+  non-browser user agent too.
+
 ## What not to do (we tried)
 
 - **An IP allowlist at the origin.** "Allow only Cloudflare IPs" in `.htaccess` failed because the host already
@@ -142,6 +208,8 @@ Ray IDs. Without it we would have learned about the 500s from Search Console, a 
 - **Daily quotas per user agent.** They punish the agents you want on the day they need you most.
 - **Challenge on agent pages.** An automated browser never passes one; it looks like an endless "verifying you are
   human" loop, while people are fine. You will not notice until an assistant says it cannot open your site.
+- **Assuming it is the bots.** Two of our outages began with the host's cache, not with traffic. Check origin
+  traffic against yesterday before writing the next rule.
 - **Trusting analytics.** JavaScript-running crawlers become "users from one city with zero engagement". Gate the
   tag for crawler user agents and `navigator.webdriver`, and keep your own server-side counters
   ([MEASURE.md](MEASURE.md)).

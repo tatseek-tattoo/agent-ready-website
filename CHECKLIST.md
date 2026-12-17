@@ -56,4 +56,10 @@ because a tool's `properties` was serialised by PHP as an empty array.
 # a deep facet combination should be refused at the edge, a normal page not
 curl -s -o /dev/null -w '%{http_code}\n' 'https://example.com/catalog/?a=1&b=2&c=3' -A 'Mozilla/5.0 Chrome/131'
 curl -s -o /dev/null -w '%{http_code}\n' 'https://example.com/catalog/'
+
+# during an outage: is it traffic, or the origin itself?
+# requests that reached the origin, per hour, compare with yesterday (Cloudflare GraphQL, free plan)
+#   httpRequestsAdaptiveGroups(filter:{cacheStatus_in:["miss","dynamic","bypass","expired"], ...})
+#     { count dimensions { datetimeHour } }
+grep -c 'RedisException\|Connection refused' /path/to/php/error_log   # a soft-failing object cache
 ```

@@ -25,12 +25,21 @@ PHP processes and database connections. What fixed it, cheapest first:
    and say so in your `llms.txt`.
 5. **Rate-limit per client, exempt verified bots.** 50 requests per 10 seconds on
    API and MCP; `cf.client.bot` is excluded so search engines are not throttled.
-6. **Block training-only crawlers by name** where `robots.txt` is ignored, and
+6. **Expect the bot to step under your threshold.** Ours came back with two
+   parameters instead of three, from one country we have no audience in. We
+   added that country to the API rule for browser user agents only, instead of
+   lowering the count for everyone.
+7. **Block training-only crawlers by name** where `robots.txt` is ignored, and
    keep answer-engine fetchers (the ones that fetch a page because a person
    asked) allowed.
 
 Five custom rules is the free-plan limit. Write each rule so it can be read
 aloud as one sentence; you will be debugging it at night.
+
+Before writing the next rule in an outage, check that traffic reaching the
+origin actually grew. Ours once did not: the host's Redis had failed, and a
+"graceful" object cache was recomputing everything (see "When it isn't the
+bots" in [BOT-DEFENSE.md](BOT-DEFENSE.md)).
 
 Test with a real browser *and* an automated one: an embedded automated browser
 never passes a challenge, which can look like an infinite "verifying you are
