@@ -66,7 +66,7 @@ while assistants were already sending people within a month. They read structure
 | Good `<title>`, JSON-LD and one clear answer per page | — | **high** — ChatGPT sends people to individual item pages | Still the core. |
 | `llms.txt` that starts with "how to reach us" | small | medium — read by assistants and tools, not by search | Cheap, worth it. |
 | Markdown by `Accept: text/markdown` | counts | low so far | Cheap; watch your caches (see mistakes). |
-| MCP server + registry listing | counts | low traffic, **high-quality use** (developers, Claude Code) | Worth it if you have structured data. |
+| MCP server + registry listing | counts | low traffic, **high-quality use** (developers, Claude Code) | Worth it if you have structured data. Since Dec 2026 also in the [Claude connector directory](https://claude.ai/directory/tatseek): one click to add, no config. |
 | `api-catalog`, agent-skills index, MCP server card, WebMCP | counts | none measurable yet | Do them for discovery, expect nothing directly. |
 | OAuth / auth discovery on a read-only site | counts | none | **We don't publish it**: nothing to authorise, it would mislead agents. |
 
