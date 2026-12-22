@@ -228,7 +228,38 @@ Count before and after, from the same sources:
 | People sent by AI answers, 7 days | 416 |
 
 The last row is the one that matters: defence is only right if the number of people sent by AI answers does
-not fall. A week of results after these changes will be added here.
+not fall.
+
+## After one week
+
+Measured 16–22 December 2026, same sources.
+
+| Signal | Before (14–15 Dec) | After (16–22 Dec) |
+|---|---|---|
+| Requests at the edge, 7 days | 5.7 million | 2.4 million, 1.45 million of them stopped at the edge |
+| Share of requests served from the edge cache | 1.1 % | 8.8 % |
+| Crawler requests to `?pnum=` | 13,085 a day | about half now get a 301 to the cached photo page |
+| Host 500 answers | all day, 297 – 855 a day | in short bursts only, during our own imports and cache purges |
+| People sent by AI answers, 7 days | 416 | **312** |
+
+**The bot rules worked; the last row fell anyway, and not because of them.** The day after the rules went live
+was the best day so far (88 people from AI answers). The fall started on 18 December, the day after the host
+restarted its object cache and the site answered 429 and 500 to everyone for seven hours
+([When it isn't the bots](#when-it-isnt-the-bots-a-cache-that-fails-softly)). ChatGPT opened our pages while answering people about
+250 times a day before and about 90 times a day after; at the same time its search crawler (`OAI-SearchBot`)
+re-read the site five to ten times more often than usual. Our reading: an assistant that gets errors for a few
+hours uses the site less for days, and checks it again before it trusts it.
+
+What we changed after that week:
+
+- **A full cache purge under bot traffic is an outage of its own.** After a purge every page is rebuilt at once
+  while bots keep coming, and the host runs out of database connections. Purge only the pages you changed.
+- **Imports and deploys never run at the same time.** Both of our 500 bursts that week were one of each.
+- **Watch the assistant's own crawler, not only people.** About 6 % of `OAI-SearchBot` requests on 22 December
+  still got 429 from the host's process limit, when it asked for dozens of uncached pages in the same second.
+  The next thing to try is serving it cached HTML from the edge.
+
+We will add the recovery, or the lack of it, here.
 
 ---
 

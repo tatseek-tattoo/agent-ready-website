@@ -34,16 +34,21 @@ which steps brought visitors, which only moved the score, and what broke on the 
 - You are on **shared hosting or a free CDN plan** and cannot afford to be taken down by the bots
   that agent-friendly sites attract.
 
-## What it brought, in numbers (30 days to 10 December 2026)
+## What it brought, in numbers (30 days to 22 December 2026)
 
 | Signal | Value | Where it comes from |
 |---|---|---|
-| People who arrived from AI answers | **≈ 1,650** | Referrer = chatgpt.com / perplexity.ai / gemini, own server log |
-| Clicks from Google search, same period | ≈ 150 | Google Search Console |
-| Pages opened *live* by assistants while answering someone | ≈ 2,300 | `ChatGPT-User`, `Claude-User`, `Perplexity-User`… |
-| Times Copilot cited the site (50 days) | 77 | Bing Webmaster Tools → AI Performance |
-| Calls to the site's MCP server (30 days) | ≈ 280 tool calls | server counter |
+| Visits from AI answers | **≈ 1,850** | Referrer or `utm_source` = chatgpt.com / perplexity.ai / gemini, own counter |
+| Clicks from Google search (28 days) | ≈ 250, of 40,800 impressions | Google Search Console |
+| … of them from AI Overviews and AI Mode | ≈ 50, of 3,900 impressions | Search Console → Generative AI features |
+| Pages opened *live* by assistants while answering someone | ≈ 3,800 | `ChatGPT-User`, `Claude-User`, `Perplexity-User`… |
+| Times Copilot cited the site (3 months) | 189 | Bing Webmaster Tools → AI Performance |
+| Calls to the site's MCP server (30 days) | ≈ 510 tool calls | server counter |
 | Catalogue reached by AI crawlers at least once | 100 % | photos, artists, studios, guides |
+
+Ten days earlier the same table read 1,650 visits, 150 Google clicks, 2,300 live fetches and 77 Copilot citations.
+Not all of it went up: in the last week of the period ChatGPT opened the site about a third as often as the week
+before, the days after a 7-hour outage. See [BOT-DEFENSE.md → After one week](BOT-DEFENSE.md#after-one-week).
 
 Live, always-current counters: [tatseek.com/stats](https://tatseek.com/stats/).
 The site is young, so treat these as one honest data point, not a law. How young:
@@ -55,7 +60,7 @@ The site is young, so treat these as one honest data point, not a law. How young
 | 29 September | First live fetch by `ChatGPT-User`, an assistant opening a page while answering someone |
 | 2 October | First person arriving from a ChatGPT answer, **one month after the domain existed** |
 
-No backlinks, no ads, no domain history. Google search sends about 150 clicks a month so far,
+No backlinks, no ads, no domain history. Google search sends about 250 clicks a month so far,
 while assistants were already sending people within a month. They read structure, not age.
 
 ## What moved people vs what only moved the score
