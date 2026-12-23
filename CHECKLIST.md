@@ -61,5 +61,8 @@ curl -s -o /dev/null -w '%{http_code}\n' 'https://example.com/catalog/'
 # requests that reached the origin, per hour, compare with yesterday (Cloudflare GraphQL, free plan)
 #   httpRequestsAdaptiveGroups(filter:{cacheStatus_in:["miss","dynamic","bypass","expired"], ...})
 #     { count dimensions { datetimeHour } }
+# does a purge really purge? run twice until HIT, purge the page, run again: MISS = yes
+curl -s -o /dev/null -D - https://example.com/about/ | grep -iE '^(cf-cache-status|age|cache-control)'
+
 grep -c 'RedisException\|Connection refused' /path/to/php/error_log   # a soft-failing object cache
 ```

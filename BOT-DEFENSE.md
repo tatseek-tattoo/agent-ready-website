@@ -257,7 +257,8 @@ What we changed after that week:
 - **Imports and deploys never run at the same time.** Both of our 500 bursts that week were one of each.
 - **Watch the assistant's own crawler, not only people.** About 6 % of `OAI-SearchBot` requests on 22 December
   still got 429 from the host's process limit, when it asked for dozens of uncached pages in the same second.
-  The next thing to try is serving it cached HTML from the edge.
+  Since 23 December it gets cached HTML from the edge, and so does everyone else on ordinary pages:
+  [STAYING-UP.md](STAYING-UP.md).
 
 We will add the recovery, or the lack of it, here.
 

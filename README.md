@@ -124,6 +124,8 @@ filter combinations through thousands of residential IPs, until the host's proce
 What held: never block the named agents; find the bot by what no person can do (a forged home-page Referer on deep
 filters, no CSS ever loaded), block that pattern at the edge, cache what can be cached, rate-limit by path, not by IP.
 The full case with numbers and copy-ready rules — **[BOT-DEFENSE.md](BOT-DEFENSE.md)**; the short rule list — [CLOUDFLARE.md](CLOUDFLARE.md).
+The other half, surviving the traffic you *do* want and your own deploys on 25 database connections (pages from the edge,
+purges that really purge, one rebuild at a time) — **[STAYING-UP.md](STAYING-UP.md)**.
 
 ### 5. Measuring what matters
 
@@ -196,6 +198,9 @@ Two surprises sat **in front of** WordPress and could not be fixed from our code
   millions of combinations through residential proxies (a million requests a day).
   Limit combination depth, mark deep combinations `nofollow`/`noindex`, and stop
   them at the edge (see [BOT-DEFENSE.md](BOT-DEFENSE.md)).
+- **The purge said `success`, the old page stayed.** Purge by URL did nothing for our
+  pages that send `Vary: Accept`; purge by prefix and by tag worked. Check
+  `cf-cache-status` after a purge, not the API's answer ([STAYING-UP.md](STAYING-UP.md)).
 - **Substring matching misled.** "black sun" matched "black sunglasses". Match
   whole words in anything that triggers a warning or a label.
 

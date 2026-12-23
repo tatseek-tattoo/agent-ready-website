@@ -14,6 +14,8 @@ PHP processes and database connections. What fixed it, cheapest first:
    `/api/*` and the agent pages that respects the origin's `max-age` (we use
    300 s) turns repeated requests into edge hits. Discovery files
    (`llms.txt`, `/.well-known/*`, sitemaps) can stay at the edge for hours.
+   Ordinary pages can live there too, if a change on the server purges them:
+   see [STAYING-UP.md](STAYING-UP.md).
 3. **Block the pattern, not the agents.** One custom rule: *API or agent path*
    AND *three or more query parameters* AND *a browser user agent* AND *not a
    verified bot* AND *not a `Sec-Fetch-Mode` of `cors`, `same-origin` or `no-cors`*
@@ -24,7 +26,7 @@ PHP processes and database connections. What fixed it, cheapest first:
    through. Never challenge API, MCP or agent pages: an agent cannot solve it,
    and say so in your `llms.txt`.
 5. **Rate-limit per client, exempt verified bots.** 50 requests per 10 seconds on
-   API and MCP; `cf.client.bot` is excluded so search engines are not throttled.
+   the whole site except images, styles and the admin (at first only API and MCP); `cf.client.bot` is excluded so search engines are not throttled.
 6. **Expect the bot to step under your threshold.** Ours came back with two
    parameters instead of three, from one country we have no audience in. We
    added that country to the API rule for browser user agents only, instead of
