@@ -149,8 +149,9 @@ Free checks we ran that day: [PageSpeed Insights](https://pagespeed.web.dev/), [
   `wp-config.php` takes the whole site down; the gain did not justify it.
 - **Block the last crawler that walks two filters at a time.** 8,338 requests in 4.5 hours from 3,120 subnets. It would
   save a few per cent of load, and some of those networks look like clouds that assistants use too.
-- **Split our longest list into pages.** 3 MB of HTML sounded terrible. Over the network it is 287 KB, and the images
-  load as you scroll. Measure the compressed size before you fix it.
+- **Split our longest list into pages, for now.** 3 MB of HTML is only 287 KB over the network, so we first left it
+  alone. A lab test the same evening disagreed: 77 on mobile and 580 ms of blocking, because the phone still has to
+  parse all of it. Measure both the compressed size and the parsing. This one is back on our list.
 
 ---
 
