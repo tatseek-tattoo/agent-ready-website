@@ -78,7 +78,8 @@ The fix is an old idea, *serve stale while one request revalidates*, applied to 
 - everyone else gets the **previous copy** from a file, at once. Nobody waits: a waiting request holds a connection too;
 - a lock older than 45 seconds is ignored, and a copy older than two days is not used.
 
-Test: three lists reset, eight simultaneous requests. All answered 200; one took 3.3 s, seven took 1.1 s.
+Test: three lists reset, eight simultaneous requests. All answered 200; one took 3.3 s, seven took 1.1 s. Later the same
+day the whole cache was purged on the live site: 562 requests in the next five minutes, no errors.
 
 It needs no change to the code that builds the lists, only two WordPress hooks per list:
 **[templates/one-rebuild.php](templates/one-rebuild.php)**.
@@ -106,7 +107,28 @@ after every item they published.
 - **Look at the site between items.** On 429, 5xx or a slow answer, pause.
 - **Keep your own audits under 3 requests a second**, or your own rate limit will block you.
 
-## 6. Watch it from outside, past the edge
+## 6. Look for the plugin that multiplies your visitors
+
+We found this one last, by reading the server log after a PageSpeed test: the test's "phone" had asked for up to
+**170 pages in one second**, and most of the errors in that hour were answers to it.
+
+Our host's WordPress plugin (Bluehost's, in its performance module) has a *link prefetch* feature. On phones ours was
+set to `"mobileBehavior":"viewport"`: download every page whose link is visible on the screen. On a catalogue that is
+dozens of pages per view. A real person who came from ChatGPT caused **38 page requests in 18 seconds**, close to the
+rate limit we had just set for bots.
+
+We removed the script and kept WordPress's own prefetch, which starts when a link is pressed. The same test then made 4
+requests, and a full cache purge right after passed with 328 requests and no errors.
+
+To check your own site: view the source and search for `LP_CONFIG`, `linkprefetcher`, `prefetch`. Then open one page on a
+phone and count the requests that reach the server.
+
+```php
+// wp-content/mu-plugins/no-host-prefetch.php
+add_action( 'wp_enqueue_scripts', function () { wp_dequeue_script( 'linkprefetcher' ); }, 9999 );
+```
+
+## 7. Watch it from outside, past the edge
 
 Once the edge serves your home page, a monitor on the home page **stays green while the server is down**. Add a second
 check that has to reach the server: a page with a query string that your cache rule skips, and an API address that skips the cache too.
