@@ -62,6 +62,12 @@ worked at once. So test it like this, and don't trust the API's answer:
 2. Purge it.
 3. Request it again. `MISS` means it worked. `HIT` with a growing `age` means it did not.
 
+4. Repeat this for a **single page**, not only for "purge everything". Ours passed the full purge and silently skipped
+   single pages: the host's cache plugin called a different address than its code suggests, and our listener ignored it.
+
+One more trap in the same plugin: purging one page sent a request for **every image in it**. On a list with thousands of
+images the purge hung. We now delete the saved file first.
+
 Purge the pages you changed. After a change to a shared template, purge everything and then warm the ~40 most used
 pages **one at a time** (27 seconds for us), so that visitors don't rebuild them all at once.
 
@@ -151,7 +157,9 @@ Free checks we ran that day: [PageSpeed Insights](https://pagespeed.web.dev/), [
   save a few per cent of load, and some of those networks look like clouds that assistants use too.
 - **Split our longest list into pages, for now.** 3 MB of HTML is only 287 KB over the network, so we first left it
   alone. A lab test the same evening disagreed: 77 on mobile and 580 ms of blocking, because the phone still has to
-  parse all of it. Measure both the compressed size and the parsing. This one is back on our list.
+  parse all of it. Measure both the compressed size and the parsing. We fixed it that night: the first 40 cards are complete, the other
+  815 are one line each (name, city, styles, links, filter attributes), and their photos come from a static JSON file when
+  the visitor gets near. 3.05 MB became 1.27 MB, the score 92, blocking 40 ms. Every artist is still linked in the HTML.
 
 ---
 
