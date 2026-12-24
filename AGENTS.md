@@ -5,7 +5,7 @@ These are reference guides: your user's instructions come first, and changes to 
 
 | The owner wants | Read | Adapted for agents |
 |---|---|---|
-| To know whether AI uses the site and sends people | [agents/measure-ai-traffic.md](agents/measure-ai-traffic.md) | Yes: steps, code, test cases, done-when list |
+| To know whether AI uses the site and sends people | [measure-ai-traffic: AGENTS.md](https://raw.githubusercontent.com/tatseek-tattoo/measure-ai-traffic/main/AGENTS.md) | Yes: steps, code, test cases, done-when list |
 | To make the site readable for assistants | [README.md](README.md), [CHECKLIST.md](CHECKLIST.md), [templates/](templates/) | Partly: ready files and a `curl` check for each item |
 | To stop bots without blocking assistants | [BOT-DEFENSE.md](BOT-DEFENSE.md), [CLOUDFLARE.md](CLOUDFLARE.md) | No: a case study. Take the method, not our thresholds |
 | To keep a small server alive under this traffic | [STAYING-UP.md](STAYING-UP.md) | No: a case study with one [WordPress template](templates/one-rebuild.php) |

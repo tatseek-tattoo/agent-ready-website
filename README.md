@@ -37,7 +37,7 @@ which steps brought visitors, which only moved the score, and what broke on the 
 ## Give it to your AI agent
 
 Send your assistant the link to this repository: [AGENTS.md](AGENTS.md) tells it which file fits the task.
-**Adapted for agents so far:** [measuring AI traffic](agents/measure-ai-traffic.md), with steps, code, test cases and a done-when list.
+**Adapted for agents so far:** [measuring AI traffic](https://github.com/tatseek-tattoo/measure-ai-traffic/blob/main/AGENTS.md), with steps, code, test cases and a done-when list.
 The other guides are written for people.
 
 ## What it brought, in numbers (30 days to 22 December 2026)
@@ -137,8 +137,8 @@ purges that really purge, one rebuild at a time) — **[STAYING-UP.md](STAYING-U
 
 Count four things separately: **training crawls**, **search indexing**, **live answer fetches** (`*-User` agents opening a page
 while answering someone) and **people sent by AI answers** (referrer or `utm_source`). Ordinary analytics misses the first three and counts scripted
-browsers as people. **[MEASURE.md](MEASURE.md)** explains the method, its limits and our mistakes, and comes with
-[a script](tools/ai_log_report.py) that builds the report from an ordinary access log.
+browsers as people. **[measure-ai-traffic](https://github.com/tatseek-tattoo/measure-ai-traffic)** explains the method, its limits and our mistakes, and comes with
+a script that builds the report from an ordinary access log.
 Citations themselves are visible only in the vendors' reports, such as Bing Webmaster Tools' AI Performance.
 
 ### 6. Two agent pages: a short front door and a long reference
@@ -226,6 +226,6 @@ checkers happy and agents confused.
 
 ---
 
-Templates and tools are MIT-licensed — copy them, replace the example domain.
+Templates are MIT-licensed — copy them, replace the example domain.
 Maintained by [TatSeek](https://tatseek.com/) · [API and MCP](https://tatseek.com/developers/) ·
 [How TatSeek serves agents](https://tatseek.com/for-ai-agents/)
