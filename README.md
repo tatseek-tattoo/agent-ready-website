@@ -133,7 +133,7 @@ The full case with numbers and copy-ready rules — **[BOT-DEFENSE.md](BOT-DEFEN
 The other half, surviving the traffic you *do* want and your own deploys on 25 database connections (pages from the edge,
 purges that really purge, one rebuild at a time) — **[STAYING-UP.md](STAYING-UP.md)**.
 
-### 5. Measuring what matters
+### 5. Measuring what matters (ready to hand to your AI agent)
 
 Count four things separately: **training crawls**, **search indexing**, **live answer fetches** (`*-User` agents opening a page
 while answering someone) and **people sent by AI answers** (referrer or `utm_source`). Ordinary analytics misses the first three and counts scripted

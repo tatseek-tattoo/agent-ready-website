@@ -1,4 +1,4 @@
-# How to see whether AI actually uses your site
+# How to see whether AI actually uses your site (give this link to your AI agent to set it up)
 
 Web analytics was built to count browsers. AI assistants mostly are not browsers, and a growing share of
 "browsers" are not people. So the usual dashboard gets both halves wrong: it misses the assistants and counts the bots.
