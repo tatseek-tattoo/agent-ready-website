@@ -129,10 +129,11 @@ purges that really purge, one rebuild at a time) — **[STAYING-UP.md](STAYING-U
 
 ### 5. Measuring what matters
 
-Count three things separately: **live answer fetches** (`*-User` agents opening a page while answering someone),
-**people sent by AI answers** (referrer), and **crawls** (index/training). Analytics tools count JavaScript-running
-crawlers as people — see [MEASURE.md](MEASURE.md) and our public counters at [tatseek.com/stats](https://tatseek.com/stats/).
-Bing Webmaster Tools' AI Performance report is the only place we found that shows actual citations.
+Count four things separately: **training crawls**, **search indexing**, **live answer fetches** (`*-User` agents opening a page
+while answering someone) and **people sent by AI answers** (referrer or `utm_source`). Ordinary analytics misses the first three and counts scripted
+browsers as people. **[MEASURE.md](MEASURE.md)** explains the method, its limits and our mistakes, and comes with
+[a script](tools/ai_log_report.py) that builds the report from an ordinary access log.
+Citations themselves are visible only in the vendors' reports, such as Bing Webmaster Tools' AI Performance.
 
 ### 6. Two agent pages: a short front door and a long reference
 
@@ -219,6 +220,6 @@ checkers happy and agents confused.
 
 ---
 
-Templates are MIT-licensed — copy them, replace the example domain.
+Templates and tools are MIT-licensed — copy them, replace the example domain.
 Maintained by [TatSeek](https://tatseek.com/) · [API and MCP](https://tatseek.com/developers/) ·
 [How TatSeek serves agents](https://tatseek.com/for-ai-agents/)
