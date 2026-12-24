@@ -34,6 +34,12 @@ which steps brought visitors, which only moved the score, and what broke on the 
 - You are on **shared hosting or a free CDN plan** and cannot afford to be taken down by the bots
   that agent-friendly sites attract.
 
+## Give it to your AI agent
+
+Send your assistant the link to this repository: [AGENTS.md](AGENTS.md) tells it which file fits the task.
+**Adapted for agents so far:** [measuring AI traffic](agents/measure-ai-traffic.md), with steps, code, test cases and a done-when list.
+The other guides are written for people.
+
 ## What it brought, in numbers (30 days to 22 December 2026)
 
 | Signal | Value | Where it comes from |

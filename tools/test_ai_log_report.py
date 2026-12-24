@@ -1,5 +1,5 @@
 """python3 -m unittest tools/test_ai_log_report.py"""
-import ipaddress, os, sys, unittest
+import ipaddress, json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ai_log_report as r
 
@@ -14,6 +14,16 @@ def line(ip="192.0.2.1", at="10:00:00", url="/a/", status=200, ref="-", ua=PERSO
 class Report(unittest.TestCase):
     def n(self, *lines, **kw):
         return r.analyse(lines, **kw)
+
+    def test_shared_vectors(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test-vectors.json"), encoding="utf-8") as f:
+            cases = json.load(f)["cases"]
+        for case in cases:
+            q, want = case["request"], case["expect"]
+            got = self.n(line(url=q["url"], status=q["status"], ref=q["referrer"] or "-", ua=q["user_agent"], method=q["method"]))
+            counted = [{"system": s, "role": role} for s, roles in got["systems"].items() for role, n in roles.items() if n]
+            with self.subTest(case["name"]):
+                self.assertEqual(counted, [want] if want else [])
 
     def test_roles_are_separate(self):
         s = self.n(line(ua=GPT), line(ua="OAI-SearchBot/1.3"), line(ua="GPTBot/1.4"), line(ref="https://chatgpt.com/"))

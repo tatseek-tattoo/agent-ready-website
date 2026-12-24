@@ -8,6 +8,11 @@ produces the same report from an ordinary access log.
 
 **In a hurry?** Run [the script](#try-it-on-your-own-log) on yesterday's log. It takes a minute.
 
+> **Adapted for AI agents.** Want your own assistant to set this up? Give it this link:
+> `https://raw.githubusercontent.com/tatseek-tattoo/agent-ready-website/main/agents/measure-ai-traffic.md`
+>
+> It holds the steps, the code, test cases for any language and a done-when list, and tells the agent to ask you before touching a live site.
+
 ## The problem with the usual dashboard
 
 One week on our site, 17–23 December 2026, in Google Analytics 4:
@@ -89,6 +94,21 @@ at least once. One crawler opening 5 pages 500 times and 500 pages once give the
 For us it is roughly 120 people and 28,000 agent requests on a typical day. On a shared axis the people disappear;
 in a shared total they are a rounding error.
 
+## Why it is built this way
+
+| Decision | Why | What we gave up |
+|---|---|---|
+| **Four roles, not "AI traffic"** | Vendors run separate agents for separate jobs. One total hid that the busiest crawler sent us almost nobody | A single simple number |
+| **Stage by the highest step reached** | It answers "is this system using us?" at a glance, and a crawler's burst can't inflate it | Detail: one visit and a thousand give the same stage, so keep the counts beside it |
+| **Agents counted on the server, people in the page** | Agents mostly don't run JavaScript; people mostly get cached pages the server never sees. Neither place sees both | Two counters to keep in step |
+| **Both referrer and `utm_source`** | ChatGPT adds `utm_source` to links, and some apps strip the referrer. Either alone loses visits | A shared link that keeps its `utm_source` is counted too |
+| **Five-minute window** | Retries and preloading would look like interest. Five minutes removes them and still counts a real return | It is a judgement call, not a standard |
+| **Names first, IP check optional** | Names work on any host. The IP check needs real visitor IPs, which many logs behind a CDN don't have | Impostors, until you switch the check on |
+| **Daily totals, no visitor records** | The question is about systems and pages, not individuals. Nothing personal to leak, and the data stays tiny | No journeys, no returning visitors |
+| **Rolling full days** | Part of a week compared with a whole one always looks like a fall | Today has to be shown separately |
+| **A log script before a dashboard** | You learn whether there is anything to watch before building something to watch it | It isn't live |
+| **Test cases in a plain JSON file** | The rules matter more than the language. Anyone, or any agent, can port them and prove the port is right | One more file to keep current |
+
 ## Try it on your own log
 
 [`tools/ai_log_report.py`](tools/ai_log_report.py) reads Apache or nginx logs in the common "combined" format.
@@ -143,6 +163,9 @@ On the server, compare `ref` and `utm` with a list of assistant domains, add one
 Ours sets no cookie and stores no IP address, only daily totals and a short-lived hash to ignore repeats.
 Whether you need consent for that depends on where you are, so check rather than take our word.
 
+A complete small version, with storage and the report, is in [`tools/live_counter.mjs`](tools/live_counter.mjs). To port it, run your
+version against [`tools/test-vectors.json`](tools/test-vectors.json): requests with the expected answer for each.
+
 ## Mistakes we made
 
 - **Counted crawlers twice.** Some run JavaScript, so they hit both the server counter and the page counter. Exclude them from one.
@@ -172,3 +195,7 @@ Whether you need consent for that depends on where you are, so check rather than
 4. Check the agent names against the vendors' documentation every few months:
    [OpenAI](https://developers.openai.com/api/docs/bots), [Perplexity](https://docs.perplexity.ai/guides/bots),
    [Google](https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers).
+
+---
+
+*Written by the TatSeek team with Claude, December 2026. The numbers come from our live site; the code is a clean rewrite for reuse, checked by its own tests. MIT licence.*
