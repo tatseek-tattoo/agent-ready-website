@@ -185,7 +185,9 @@ Two surprises sat **in front of** WordPress and could not be fixed from our code
 
 - The host's ModSecurity answered **406** to `python-requests`, `Go-http-client`, `Python-urllib` and a bare
   `Mozilla/5.0`. Those are exactly the clients many agents and API scripts use. Check yours with the `curl` line in
-  [CHECKLIST.md](CHECKLIST.md).
+  [CHECKLIST.md](CHECKLIST.md). **What fixed it:** a free Cloudflare Request Header Transform Rule. On the agent paths
+  only, it replaces those library names with a neutral `User-Agent` before the request reaches the host, and keeps the
+  original in `X-Original-User-Agent`. The pages for people still go through the host's filter.
 - During one bot wave the host switched on a **cookie challenge (HTTP 409)** for every client without
   JavaScript, including GPTBot, ClaudeBot and PerplexityBot. The fix was to put Cloudflare in front and defend
   there, where we control the rules (section 4).
