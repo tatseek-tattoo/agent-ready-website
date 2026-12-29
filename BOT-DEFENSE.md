@@ -250,6 +250,9 @@ restarted its object cache and the site answered 429 and 500 to everyone for sev
 re-read the site five to ten times more often than usual. Our reading: an assistant that gets errors for a few
 hours uses the site less for days, and checks it again before it trusts it.
 
+**A week later (22–28 December) it had not come back:** 213 people from AI answers in seven days, 47 of them on the
+last day. Christmas week may be part of it, so we don't put a number on how long an outage costs.
+
 What we changed after that week:
 
 - **A full cache purge under bot traffic is an outage of its own.** After a purge every page is rebuilt at once
